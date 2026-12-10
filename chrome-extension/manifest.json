@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "NIX Vault Autofill",
+  "version": "1.0.0",
+  "description": "Autofill kredensial dari backup terenkripsi NIX Vault dengan konfirmasi pengguna.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

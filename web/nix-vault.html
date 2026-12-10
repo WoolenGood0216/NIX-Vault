@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NIX Vault 2.1</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b30;--panel2:#19243d;--line:#293653;--text:#edf2ff;--muted:#9eacc8;--accent:#79a7ff;--danger:#ff7474;--ok:#78d6ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17264a 0,#0b1020 55%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#6da4ff,#8b78ff);display:grid;place-items:center;font-weight:900;color:#071022;font-size:20px}.brand h1{font-size:19px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+.card{background:rgba(19,27,48,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0003;margin-bottom:17px}.center{max-width:460px;margin:8vh auto}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700}h2{font-size:22px;margin:7px 0 8px}p{line-height:1.55}.muted{color:var(--muted)}label{display:block;font-size:13px;color:#c5d0e7;margin:14px 0 6px}input,select,textarea{width:100%;background:#0c1427;border:1px solid #334363;border-radius:10px;padding:12px;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:75px;resize:vertical}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#081326;font-weight:750;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#253451;color:var(--text);border:1px solid #3a4b6c}.btn.danger{background:#512b39;color:#ffdce2;border:1px solid #824454}.btn.small{padding:7px 10px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.notice{border:1px solid #66572c;background:#302916;color:#f3dca2;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;margin:15px 0}.good{border-color:#285e4c;background:#102b25;color:#b4f0d5}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.toolbar{display:flex;gap:10px;align-items:center;margin:15px 0}.toolbar input{flex:1}.entry{background:#101a2e;border:1px solid var(--line);padding:15px;border-radius:14px;margin-top:11px}.entryhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.entry h3{margin:0 0 4px;font-size:16px}.tag{font-size:11px;color:#b9cbf2;background:#263653;padding:4px 8px;border-radius:99px}.entry .email{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.entryactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.empty{text-align:center;padding:35px 10px;color:var(--muted)}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#101a2e;border:1px solid var(--line);padding:12px 15px;border-radius:12px;min-width:120px}.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:var(--muted)}.foot{color:#8391ac;font-size:12px;text-align:center;margin-top:25px}.row{display:flex;gap:10px}.row>*{flex:1}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.toolbar{flex-wrap:wrap}.toolbar input{min-width:100%}.center{margin:5vh auto}.card{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand"><div class="logo">V</div><div><h1>NIX Vault 2.1</h1><p>Brankas kredensial pribadi · penyimpanan lokal</p></div></div><span class="pill" id="status">TERKUNCI</span></header>
+ <section id="setup" class="card center hidden">
+  <div class="eyebrow">Pengaturan awal</div><h2>Buat brankas pribadi</h2>
+  <p class="muted">Buat master password yang kuat. Password ini tidak dapat dipulihkan jika terlupa.</p>
+  <div class="notice">Gunakan master password unik yang tidak dipakai untuk Gmail atau akun lain. Simpan di tempat aman.</div>
+  <label for="newMaster">Master password</label><input id="newMaster" type="password" minlength="12" autocomplete="new-password" placeholder="Minimal 12 karakter">
+  <label for="confirmMaster">Ulangi master password</label><input id="confirmMaster" type="password" autocomplete="new-password">
+  <div class="actions"><button class="btn" id="createBtn">Buat brankas</button></div><p id="setupMsg" class="muted"></p>
+ </section>
+ <section id="unlock" class="card center hidden">
+  <div class="eyebrow">Akses aman</div><h2>Buka brankas</h2><p class="muted">Masukkan master password untuk mendekripsi data di perangkat ini.</p>
+  <label for="master">Master password</label><input id="master" type="password" autocomplete="current-password" placeholder="Master password">
+  <div class="actions"><button class="btn" id="unlockBtn">Buka brankas</button></div><p id="unlockMsg" class="muted"></p>
+ </section>
+ <main id="app" class="hidden">
+  <div class="notice good">Brankas terbuka. Data dienkripsi sebelum disimpan di browser ini. Jangan gunakan pada perangkat umum atau perangkat yang dicurigai terinfeksi.</div>
+  <div class="stats"><div class="stat"><b id="count">0</b><span>Akun tersimpan</span></div><div class="stat"><b>AES-256-GCM</b><span>Enkripsi data</span></div><div class="stat"><b id="lockTimer">5 menit</b><span>Auto-lock</span></div></div>
+  <section class="card">
+   <div class="eyebrow">Tambah / ubah data</div><h2 id="formTitle">Simpan akun</h2>
+   <form id="entryForm">
+    <input id="entryId" type="hidden">
+    <div class="grid">
+     <div><label for="service">Layanan / platform *</label><input id="service" required maxlength="80" placeholder="Google, YouTube, Instagram..."></div>
+     <div><label for="category">Kategori</label><select id="category"><option>Google</option><option>Email</option><option>Media sosial</option><option>Game</option><option>Keuangan</option><option>Lainnya</option></select></div>
+     <div><label for="email">Email / nama pengguna *</label><input id="email" required maxlength="160" autocomplete="off" placeholder="akun@gmail.com"></div>
+     <div><label for="password">Password</label><input id="password" type="password" maxlength="500" autocomplete="new-password" placeholder="Password akun"><label style="display:flex;gap:8px;align-items:center;margin-top:7px"><input id="showPass" type="checkbox" style="width:auto"> Tampilkan saat mengetik</label></div>
+     <div class="actions" style="margin-top:9px"><button class="btn secondary small" type="button" id="generateBtn">Buat password kuat</button><span id="strength" class="tag">Kekuatan: —</span></div>
+     <div><label for="recovery">Email / nomor pemulihan</label><input id="recovery" maxlength="160" placeholder="Kontak pemulihan"></div>
+     <div><label for="url">Alamat login</label><input id="url" maxlength="300" placeholder="https://accounts.google.com/"></div>
+    </div>
+    <label for="connected">Aplikasi / layanan terhubung</label><textarea id="connected" maxlength="2000" placeholder="Contoh: YouTube, Google Drive, aplikasi pihak ketiga..."></textarea>
+    <label for="notes">Catatan keamanan</label><textarea id="notes" maxlength="3000" placeholder="Catatan tambahan, tanggal pemeriksaan, dll."></textarea>
+    <div class="actions"><button class="btn" type="submit">Simpan terenkripsi</button><button class="btn secondary" type="button" id="clearForm">Bersihkan</button></div>
+   </form>
+  </section>
+  <section class="card">
+   <div class="eyebrow">Koleksi akun</div><h2>Semua akun</h2>
+   <div class="toolbar"><input id="search" placeholder="Cari layanan atau email..."><button class="btn secondary" id="exportBtn">Backup</button><button class="btn secondary" id="importBtn">Impor backup</button><button class="btn secondary" id="csvBtn">Impor CSV Google</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"><input id="csvFile" type="file" accept=".csv,text/csv" class="hidden"></div>
+   <div id="entries"></div>
+  </section>
+  <section class="card">
+   <div class="eyebrow">Pemeriksaan lokal</div><h2>Audit keamanan password</h2>
+   <p class="muted">Pemeriksaan dilakukan di perangkat ini. Tidak ada password yang dikirim ke internet.</p>
+   <div id="auditResults" class="muted">Tekan tombol untuk memeriksa password tersimpan.</div>
+   <div class="actions"><button class="btn secondary" id="auditBtn">Periksa keamanan</button></div>
+  </section>
+  <section class="card">
+   <div class="eyebrow">Kontrol keamanan</div><h2>Perlindungan brankas</h2>
+   <p class="muted">Brankas otomatis terkunci setelah 5 menit tanpa aktivitas. Mengunci juga menghapus kunci enkripsi dari memori halaman.</p>
+   <div class="actions"><button class="btn secondary" id="lockBtn">Kunci sekarang</button><button class="btn danger" id="deleteVaultBtn">Hapus seluruh brankas</button></div>
+  </section>
+ </main>
+ <div class="foot">NIX Vault 2.0 · Penyimpanan lokal · Tidak memakai server, analytics, atau layanan eksternal. Buat backup terenkripsi secara berkala.</div>
+</div>
+<script>
+"use strict";
+const DB_NAME="gav-local-vault", STORE="vault", RECORD="main", ITERATIONS=600000;
+let db, key=null, vault=[], lastActivity=Date.now(), idleCheck;
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+function b64(bytes){let s="";bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function random(n){return crypto.getRandomValues(new Uint8Array(n))}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function getRecord(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get(RECORD);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+function putRecord(v){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(v,RECORD);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function delRecord(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(RECORD);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function derive(pass,salt){const material=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITERATIONS,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encryptData(data){const iv=random(12),plain=enc.encode(JSON.stringify(data));const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);return {version:1,algorithm:"AES-GCM",kdf:"PBKDF2-SHA256",iterations:ITERATIONS,salt:b64(window._salt),iv:b64(iv),ciphertext:b64(new Uint8Array(cipher))}}
+async function decryptData(record,pass){if(record.version!==1||record.algorithm!=="AES-GCM"||record.kdf!=="PBKDF2-SHA256")throw Error("Format backup tidak didukung");const salt=unb64(record.salt),iv=unb64(record.iv);const k=await derive(pass,salt);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},k,unb64(record.ciphertext));return {key:k,data:JSON.parse(dec.decode(plain)),salt}}
+async function save(){await putRecord(await encryptData(vault))}
+function show(view){["setup","unlock","app"].forEach(x=>$(x).classList.toggle("hidden",x!==view));$("status").textContent=view==="app"?"TERBUKA":"TERKUNCI"}
+function clearSecrets(){key=null;vault=[];$("master").value="";$("newMaster").value="";$("confirmMaster").value="";$("password").value="";$("showPass").checked=false;show("unlock")}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const q=$("search").value.toLowerCase();const list=vault.filter(x=>(x.service+" "+x.email+" "+x.category).toLowerCase().includes(q));$("count").textContent=vault.length;const root=$("entries");root.innerHTML="";if(!list.length){root.innerHTML='<div class="empty">Belum ada akun yang cocok.</div>';return}list.forEach(x=>{const el=document.createElement("article");el.className="entry";el.innerHTML=`<div class="entryhead"><div><h3>${escapeHtml(x.service)}</h3><div class="email">${escapeHtml(x.email)}</div></div><span class="tag">${escapeHtml(x.category)}</span></div><div class="entryactions"><button class="btn secondary small" data-act="copy" data-id="${x.id}">Salin password</button><button class="btn secondary small" data-act="edit" data-id="${x.id}">Ubah</button><button class="btn danger small" data-act="delete" data-id="${x.id}">Hapus</button></div>`;root.appendChild(el)})}
+function resetForm(){$("entryForm").reset();$("entryId").value="";$("formTitle").textContent="Simpan akun";$("showPass").checked=false;$("password").type="password";updateStrength()}
+function fillForm(x){$("entryId").value=x.id;$("service").value=x.service;$("category").value=x.category;$("email").value=x.email;$("password").value=x.password||"";$("recovery").value=x.recovery||"";$("url").value=x.url||"";$("connected").value=x.connected||"";$("notes").value=x.notes||"";$("formTitle").textContent="Ubah akun";window.scrollTo({top:0,behavior:"smooth"})}
+$("createBtn").onclick=async()=>{const p=$("newMaster").value,c=$("confirmMaster").value;if(p.length<12){$("setupMsg").textContent="Master password minimal 12 karakter.";return}if(p!==c){$("setupMsg").textContent="Konfirmasi tidak cocok.";return}try{window._salt=random(16);key=await derive(p,window._salt);vault=[];await save();$("setupMsg").textContent="";show("app");render()}catch(e){$("setupMsg").textContent="Gagal membuat brankas: "+e.message}};
+$("unlockBtn").onclick=async()=>{try{const rec=await getRecord();const out=await decryptData(rec,$("master").value);key=out.key;vault=Array.isArray(out.data)?out.data:[];window._salt=out.salt;$("unlockMsg").textContent="";show("app");render();touch()}catch(e){$("unlockMsg").textContent="Password salah atau data rusak. Tidak ada cara reset master password tanpa backup/kunci yang benar."}};
+$("entryForm").onsubmit=async e=>{e.preventDefault();if(!key)return;const id=$("entryId").value||crypto.randomUUID();const item={id,service:$("service").value.trim(),category:$("category").value,email:$("email").value.trim(),password:$("password").value,recovery:$("recovery").value.trim(),url:$("url").value.trim(),connected:$("connected").value.trim(),notes:$("notes").value.trim()};const i=vault.findIndex(x=>x.id===id);if(i>=0)vault[i]=item;else vault.unshift(item);try{await save();resetForm();render()}catch(err){alert("Gagal menyimpan: "+err.message)}};
+$("clearForm").onclick=resetForm;$("showPass").onchange=()=>{$("password").type=$("showPass").checked?"text":"password"};$("search").oninput=render;
+$("entries").onclick=async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const x=vault.find(v=>v.id===b.dataset.id);if(!x)return;if(b.dataset.act==="edit")fillForm(x);if(b.dataset.act==="delete"&&confirm("Hapus data akun ini?")){vault=vault.filter(v=>v.id!==x.id);await save();render()}if(b.dataset.act==="copy"){if(!x.password){alert("Tidak ada password tersimpan.");return}try{await navigator.clipboard.writeText(x.password);b.textContent="Tersalin";setTimeout(()=>{if(b.isConnected)b.textContent="Salin password"},1800)}catch{alert("Clipboard tidak tersedia. Buka halaman melalui localhost atau browser yang mendukung Clipboard API.")}}};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({app:"Google Account Vault",exportedAt:new Date().toISOString(),vault:window._lastRecord},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nix-vault-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("exportBtn").onclick=async()=>{const record=await getRecord();const blob=new Blob([JSON.stringify({app:"Google Account Vault",exportedAt:new Date().toISOString(),record},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nix-vault-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const rec=obj.record;if(!rec)throw Error("File backup tidak valid");const pass=prompt("Masukkan master password backup untuk memeriksa file:");if(pass===null)return;const out=await decryptData(rec,pass);if(!Array.isArray(out.data))throw Error("Isi backup tidak valid");if(!confirm("Ganti seluruh isi brankas saat ini dengan isi backup?"))return;key=out.key;window._salt=out.salt;vault=out.data;await save();render();alert("Backup berhasil diimpor.")}catch(err){alert("Impor gagal: "+err.message)}finally{e.target.value=""}};
+$("lockBtn").onclick=()=>{clearSecrets();clearInterval(idleCheck)};
+$("deleteVaultBtn").onclick=async()=>{if(confirm("Hapus permanen seluruh brankas lokal? Pastikan backup sudah tersedia jika masih diperlukan.")){await delRecord();clearSecrets();show("setup");clearInterval(idleCheck)}};
+function touch(){lastActivity=Date.now()}["click","keydown","mousemove","touchstart"].forEach(ev=>document.addEventListener(ev,touch,{passive:true}));
+
+function passwordScore(p){
+ let score=0;
+ if(p.length>=12)score++; if(p.length>=16)score++;
+ if(/[a-z]/.test(p)&&/[A-Z]/.test(p))score++;
+ if(/\d/.test(p))score++; if(/[^A-Za-z0-9]/.test(p))score++;
+ return score;
+}
+function updateStrength(){
+ const p=$("password").value,score=passwordScore(p),labels=["Sangat lemah","Lemah","Sedang","Cukup kuat","Kuat","Sangat kuat"];
+ $("strength").textContent="Kekuatan: "+(p?labels[score]:"—");
+}
+$("password").addEventListener("input",updateStrength);
+$("generateBtn").onclick=()=>{
+ const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=";
+ const bytes=random(24);let out="";
+ for(let i=0;i<24;i++)out+=alphabet[bytes[i]%alphabet.length];
+ $("password").value=out;$("password").type="text";$("showPass").checked=true;updateStrength();
+};
+$("auditBtn").onclick=()=>{
+ const weak=[],reuse=new Map(),missing=[];
+ for(const x of vault){
+   const pw=x.password||"";
+   if(pw && passwordScore(pw)<3)weak.push(x.service+" ("+x.email+")");
+   if(pw){const arr=reuse.get(pw)||[];arr.push(x.service+" ("+x.email+")");reuse.set(pw,arr)}
+   if(!x.recovery)missing.push(x.service+" ("+x.email+")");
+ }
+ const reused=[...reuse.values()].filter(a=>a.length>1);
+ const out=[];
+ out.push("<p><b>"+weak.length+"</b> akun memakai password yang lemah atau pendek.</p>");
+ out.push("<p><b>"+reused.length+"</b> kelompok password digunakan ulang.</p>");
+ out.push("<p><b>"+missing.length+"</b> akun belum memiliki informasi pemulihan.</p>");
+ if(weak.length)out.push("<p><b>Perlu diperkuat:</b> "+weak.map(escapeHtml).join(", ")+"</p>");
+ if(reused.length)out.push("<p><b>Password digunakan ulang:</b> "+reused.map(a=>a.map(escapeHtml).join(" dan ")).join("; ")+"</p>");
+ if(missing.length)out.push("<p><b>Belum ada pemulihan:</b> "+missing.map(escapeHtml).join(", ")+"</p>");
+ $("auditResults").innerHTML=out.join("");
+};
+
+
+$("csvBtn").onclick=()=>$("csvFile").click();
+function parseCSV(t){let a=[],r=[],f="",q=false;for(let i=0;i<t.length;i++){let c=t[i],n=t[i+1];if(q){if(c==='"'&&n==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f);a.push(r);r=[];f=""}else if(c!=="\r")f+=c}if(f||r.length){r.push(f);a.push(r)}return a}
+$("csvFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows=parseCSV(await f.text());if(rows.length<2)throw Error("CSV kosong");let h=rows.shift().map(x=>x.trim().toLowerCase()),idx=names=>h.findIndex(x=>names.includes(x));let iu=idx(["username","user name","login","email"]),ip=idx(["password"]),inm=idx(["name","site","service"]),iu2=idx(["url","website","origin"]),ino=idx(["note","notes"]);if(iu<0||ip<0)throw Error("Kolom username/password tidak ditemukan");let n=0;for(let r of rows){let user=(r[iu]||"").trim(),pw=r[ip]||"";if(!user&&!pw)continue;let url=iu2>=0?(r[iu2]||"").trim():"";vault.unshift({id:crypto.randomUUID(),service:(inm>=0?(r[inm]||"").trim():"")||url||"Akun impor",category:"Google",email:user,password:pw,recovery:"",url,connected:"Diimpor dari CSV",notes:ino>=0?(r[ino]||""):""});n++}await save();render();alert(n+" akun diimpor. CSV berisi password teks biasa; hapus file setelah impor diverifikasi.")}catch(err){alert("Impor gagal: "+err.message)}finally{e.target.value=""}};
+
+(async()=>{if(!window.crypto?.subtle||!window.indexedDB){alert("Browser ini tidak mendukung fitur keamanan yang dibutuhkan. Gunakan browser modern melalui HTTPS atau localhost.");return}db=await openDB();const rec=await getRecord();show(rec?"unlock":"setup");idleCheck=setInterval(()=>{if(key&&Date.now()-lastActivity>300000){clearSecrets();$("unlockMsg").textContent="Brankas dikunci otomatis karena tidak aktif."; }},5000)})().catch(e=>alert("Gagal membuka penyimpanan lokal: "+e.message));
+</script>
+</body>
+</html>
